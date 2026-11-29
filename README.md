@@ -360,6 +360,16 @@ The memory policy barely loses reward under blindness here, but a sensing test s
 
 So in give_way, training with blindness pushes agents towards a routine that needs little sensing. That's robust, but it gives up the 16% that reacting to the other agent is worth.
 
+**A weaker dose doesn't change it.** Memory policies trained on give_way with each agent blind only 5% or 2% of the time behave the same, 3 seeds each:
+
+| Training blindness | Sighted | First observation only | No sensing | Each agent blind, p = 0.5 |
+|---|---|---|---|---|
+| 10% | 3.87 | 4.10 | 2.64 | 3.83 |
+| 5% | 3.79 | 4.06 | 1.27 | 3.80 |
+| 2% | 3.79 | 4.79 | 1.07 | 3.85 |
+
+They need the first observation (with none they score about 1), but they score as well or better holding it for the whole episode as seeing every step. So with memory on give_way, agents learn to plan from the starting positions and gain little from later observations, however little blindness they train with.
+
 **The scenarios that didn't learn** (wheel, ball_passage) still don't with a longer horizon (`gamma` 0.99, GAE λ 0.95) or more exploration (entropy 0.01), 100 iterations, 2 seeds each. They likely need reward shaping or a different setup.
 
 To reproduce: `python experiments/run_variant.py <variant> <seed> <out.json>` (variants: `aware-flag`, `aware-memory`, `aware-memory-each`, `plain-none`, `plain-each`, `curriculum`, any of these with `@<scenario>`, `stuck:<scenario>:<setting>`), merge into `experiments/variants_results.json`, then `python experiments/plot_variants.py`.
