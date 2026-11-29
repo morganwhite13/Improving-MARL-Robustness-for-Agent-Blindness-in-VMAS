@@ -1,0 +1,68 @@
+"""Does a policy use what it sees? Evaluate it with its sensors cut off.
+
+Trains one variant from run_variant.py (same settings and seed, so it is the
+same policy as in variants_results.json) and evaluates it, exactly as in the
+robustness test, in three conditions:
+
+  sighted          no blindness
+  first-step only  every agent blind on every step after the first
+                   observation of each episode (a memory agent keeps that one)
+  no sensing       every observation is zero, including the first
+
+If a policy scores about the same with no sensing as sighted, it has learned a
+fixed routine rather than reacting to what it sees.
+
+Usage: python experiments/run_ablation.py <variant>[@<scenario>] <seed> <out.json>
+  variants: plain-none, plain-each, aware-memory-each
+"""
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import torch  # noqa: E402
+from torchrl.envs.transforms import Transform  # noqa: E402
+
+from marl_blindness import ORIGINAL, evaluate, make_env, train  # noqa: E402
+from marl_blindness.blindness import OBS_KEY  # noqa: E402
+
+
+class NoSensing(Transform):
+    """Zero every agent's observation, at reset as well as on every step."""
+
+    def __init__(self, n_agents):
+        super().__init__()
+
+    def _zero(self, td):
+        td.set(OBS_KEY, torch.zeros_like(td.get(OBS_KEY)))
+        return td
+
+    def _step(self, tensordict, next_tensordict):
+        return self._zero(next_tensordict)
+
+    def _reset(self, tensordict, tensordict_reset):
+        return self._zero(tensordict_reset)
+
+
+TRAIN = {"plain-none": ("none", "none"), "plain-each": ("each-steps", "none"),
+         "aware-memory-each": ("each-steps", "memory")}
+CONDITIONS = {"sighted": "none", "first-step only": "all-every-step", "no sensing": NoSensing}
+
+name, seed, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+variant, scenario = (name.split("@") + ["balance"])[:2]
+blindness, aware = TRAIN[variant]
+torch.set_num_threads(1)
+cfg = ORIGINAL.with_(n_iters=int(os.environ.get("ABL_ITERS", 100)))
+
+env = make_env(scenario=scenario, blindness=blindness, aware=aware)
+torch.manual_seed(seed)
+env.set_seed(seed)
+start = time.time()
+result = train(env, cfg)
+record = {"variant": variant, "scenario": scenario, "seed": seed, "train_minutes": (time.time() - start) / 60,
+          "eval": {label: evaluate(result.policy, lambda kind=kind: make_env(scenario=scenario, blindness=kind,
+                                                                             aware=aware), seed=1000 + seed)
+                   for label, kind in CONDITIONS.items()}}
+json.dump(record, open(out, "w"), indent=1)
+print(f"DONE {name} seed={seed}: " + ", ".join(f"{k} {v:.2f}" for k, v in record["eval"].items()), flush=True)
