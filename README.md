@@ -307,6 +307,73 @@ What this shows:
 
 To reproduce: `python experiments/run_robustness.py . <seed> experiments/robustness_seed<seed>.json [n_iters]` for each seed (about 13 minutes per seed on one CPU core at 25 iterations, 40 at 100), merge the seed files into `experiments/robustness_results.json` (or `robustness_100iters_results.json`), then `python experiments/plot_robustness.py [results file]`.
 
+### Beyond the original experiments: blindness-aware agents and a curriculum
+
+Three ideas, each trained for 100 iterations with one random agent blinded for 1–10 steps (probability 0.1), 3 seeds, and evaluated exactly as in the robustness test (`experiments/run_variant.py`):
+
+- **Blind flag:** each agent's observation gains a flag that is 1 while it's blind (`make_env(aware="flag")`).
+- **Flag and memory:** a blind agent also keeps its last real observation instead of seeing zeros (`make_env(aware="memory")`), like a sensor that holds its last reading.
+- **Curriculum:** the blindness probability rises from 0 to 0.1 over the first 50 iterations, then stays at 0.1.
+
+| Trained with | One agent blind, p = 0.5 | Each agent blind, p = 0.1 | p = 0.2 | p = 0.5 |
+|---|---|---|---|---|
+| No blindness | 43.2 | 30.0 | 15.4 | −1.9 |
+| One-agent blindness | 58.2 | 51.5 | 32.2 | 3.4 |
+| Each-agent blindness | 65.0 | 61.7 | 43.1 | 5.7 |
+| **One-agent blindness + flag and memory** | **70.2** | **67.6** | **63.1** | **41.1** |
+| One-agent blindness + flag only | 52.9 | 43.2 | 11.8 | −1.6 |
+| One-agent blindness, curriculum | 36.5 | 20.5 | 1.3 | −6.5 |
+| **Each-agent blindness + flag and memory** | **75.8** | **74.7** | **70.7** | **51.6** |
+
+Mean episode reward over 3 seeds. With no blindness, every policy scores 70–73, except the last one, which scores 78.
+
+![Evaluation reward against blindness probability for each variant](experiments/variants.png)
+
+- **Memory makes the team far more robust.** With a blind agent keeping its last real observation, the team keeps 97% of its reward when one agent is blind half the time. When every agent can go blind 20% of the time, it scores 63 against at most 43 for any plain policy, even though it only trained with one agent blinded at a time. It costs nothing when no one is blind.
+- **Memory with each-agent blindness training is best of all.** Trained with every agent able to go blind, the memory policy keeps 96% of its reward at each-agent p = 0.1 and 90% at p = 0.2, and also has the highest mean reward with no blindness (78 ± 5 vs 70–73), though with 3 seeds that last gap is within the spread.
+- **A flag alone doesn't help.** Knowing you're blind, with nothing to act on, does slightly worse than plain blindness training.
+- **The curriculum hurts.** Ramping blindness up means less blindness during training, and robustness falls to about the no-blindness policy's level.
+
+**Does memory help in another scenario?** In give_way (2 agents swap places through a narrow corridor), 3 seeds each, 100 iterations:
+
+| Trained with | No blindness | Each agent blind, p = 0.1 | p = 0.2 | p = 0.5 |
+|---|---|---|---|---|
+| No blindness | **4.62** | 3.75 | 3.13 | 1.31 |
+| Each-agent blindness | 3.68 | 3.53 | 3.17 | 2.93 |
+| Each-agent blindness + flag and memory | 3.87 | **3.87** | **3.85** | **3.83** |
+
+The memory policy barely loses reward under blindness here, but a sensing test shows why, and it isn't robustness in a useful sense.
+
+**Do the policies use what they see?** `experiments/run_ablation.py` evaluates the same policies with their sensors cut off: blind after each episode's first observation, or with every observation zeroed.
+
+| Scenario | Trained with | Sighted | First observation only | No sensing |
+|---|---|---|---|---|
+| balance | No blindness | 69.7 | −6.6 | −6.9 |
+| balance | Each-agent blindness | 71.8 | −2.3 | −3.4 |
+| balance | Each-agent blindness + memory | 78.2 | 16.5 | −6.4 |
+| give_way | No blindness | 4.62 | 0.43 | 0.40 |
+| give_way | Each-agent blindness | 3.68 | 2.80 | 2.80 |
+| give_way | Each-agent blindness + memory | 3.87 | 4.10 | 2.64 |
+
+- **In balance, every policy depends on sensing**, so the balance results above reflect real robustness: the memory policy copes with blindness while still steering by what it sees.
+- **In give_way, the blindness-trained policies mostly follow a fixed routine.** The memory policy scores as well from the first observation alone as with full sight, and the plain one keeps 76% of its reward with no sensing at all. That's why blindness barely affects them. The policy trained without blindness is the only one there that steers by what it sees, and it scores highest when nobody is blind (4.62).
+
+So in give_way, training with blindness pushes agents towards a routine that needs little sensing. That's robust, but it gives up the 16% that reacting to the other agent is worth.
+
+**A weaker dose doesn't change it.** Memory policies trained on give_way with each agent blind only 5% or 2% of the time behave the same, 3 seeds each:
+
+| Training blindness | Sighted | First observation only | No sensing | Each agent blind, p = 0.5 |
+|---|---|---|---|---|
+| 10% | 3.87 | 4.10 | 2.64 | 3.83 |
+| 5% | 3.79 | 4.06 | 1.27 | 3.80 |
+| 2% | 3.79 | 4.79 | 1.07 | 3.85 |
+
+They need the first observation (with none they score about 1), but they score as well or better holding it for the whole episode as seeing every step. So with memory on give_way, agents learn to plan from the starting positions and gain little from later observations, however little blindness they train with.
+
+**The scenarios that didn't learn** (wheel, ball_passage) still don't with a longer horizon (`gamma` 0.99, GAE λ 0.95) or more exploration (entropy 0.01), 100 iterations, 2 seeds each. They likely need reward shaping or a different setup.
+
+To reproduce: `python experiments/run_variant.py <variant> <seed> <out.json>` (variants: `aware-flag`, `aware-memory`, `aware-memory-each`, `plain-none`, `plain-each`, `curriculum`, any of these with `@<scenario>`, `stuck:<scenario>:<setting>`), merge into `experiments/variants_results.json`, then `python experiments/plot_variants.py`.
+
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -333,6 +400,33 @@ python "MARL Robustness for Agent Blindness in VMAS.py"
 # The script will train agents on multiple blindness scenarios
 # and generate performance plots automatically
 ```
+
+### Using the `marl_blindness` package
+
+The training code is also available as a package, so one setting can be trained and evaluated without running every experiment in the script. With the same settings and seed it reproduces the script's results exactly (a test checks this). Install it with `pip install -e .` (Python 3.10 or 3.11), which also adds a `marl-blindness` command; `pip install -e ".[dev]"` adds pytest and ruff (`ruff check .` and `pytest` should both pass).
+
+```bash
+# Train with one agent blinded for 1-10 steps (probability 0.1), save the policy
+python -m marl_blindness train --blindness one-steps --preset tuned --iters 100 --seed 0 \
+    --out run.json --save-policy policy.pt
+
+# Evaluate it on fresh episodes when every agent can go blind
+python -m marl_blindness evaluate policy.pt --blindness each-steps --probs 0 0.1 0.2
+```
+
+```python
+import torch
+from marl_blindness import TUNED, evaluate, make_env, train
+
+env = make_env(blindness="one-steps")
+torch.manual_seed(0); env.set_seed(0)
+result = train(env, TUNED.with_(n_iters=100))
+score = evaluate(result.policy, lambda: make_env(blindness="each-steps", blind_prob=0.2), seed=1000)
+```
+
+Presets: `original` is the script's settings; `tuned` is the best configuration from the hyperparameter re-run (clip 0.3, 30 epochs), which scored 55.6 ± 1.8 against 21.3 ± 7.6 for `original` after 25 iterations. But a `tuned` iteration takes about 1.65× as long, so for a fixed amount of compute **`original` with more iterations is better**: given the same wall-clock time it reached 63.0 against 49.4 after 7 minutes, and a higher learning rate (1e-3) was worse than both (`experiments/run_efficiency.py`, plot below).
+
+![Training reward against wall-clock minutes for four settings](experiments/efficiency.png) Blindness kinds: `none`, `one-every-step`, `all-every-step`, `one`, `each`, `one-steps`, `each-steps`.
 
 ### Training Custom Scenarios
 
@@ -411,9 +505,11 @@ Critic Network:
 ```
 Improving-MARL-Robustness-for-Agent-Blindness-in-VMAS/
 ├── MARL Robustness for Agent Blindness in VMAS.py   # Experiments and MAPPO training
-├── blindness.py                                     # Blindness transforms
+├── marl_blindness/                                  # Package: config presets, environments, training, evaluation, CLI
+├── blindness.py                                     # Re-exports marl_blindness/blindness.py for existing imports
 ├── tests/test_blindness.py                          # Tests for the transforms
 ├── tests/test_experiments.py                        # Every plot script runs on the committed results
+├── tests/test_package.py                            # The package reproduces the script; CLI, save and load
 ├── experiments/                                     # Re-runs and robustness test: scripts, results, plots
 ├── .github/workflows/tests.yml                      # Runs the tests in CI
 ├── README.md                                        # This file

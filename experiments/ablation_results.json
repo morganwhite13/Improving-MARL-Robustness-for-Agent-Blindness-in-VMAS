@@ -1,0 +1,311 @@
+{
+ "description": "Sensing ablation from experiments/run_ablation.py: each policy retrained exactly as in variants_results.json (100 iterations, same seeds; the sighted scores reproduce it) and evaluated deterministically on fresh environments seeded 1000 + seed, 3 rollouts: sighted, blind after each episode's first observation ('first-step only'), and with every observation zeroed ('no sensing'). Runs with train_prob other than 0.1 were trained with that blindness probability and also evaluated with each-agent blindness at p = 0.1, 0.2 and 0.5.",
+ "runs": [
+  {
+   "variant": "aware-memory-each",
+   "scenario": "balance",
+   "seed": 0,
+   "train_minutes": 12.952742071946462,
+   "eval": {
+    "sighted": 83.82614644368489,
+    "first-step only": 25.72739537556966,
+    "no sensing": -10.820295969645182
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "balance",
+   "seed": 1,
+   "train_minutes": 13.389256886641185,
+   "eval": {
+    "sighted": 77.85840098063152,
+    "first-step only": 10.221790234247843,
+    "no sensing": -0.013277014096577963
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "balance",
+   "seed": 2,
+   "train_minutes": 13.348881045977274,
+   "eval": {
+    "sighted": 73.01137797037761,
+    "first-step only": 13.501147747039795,
+    "no sensing": -8.425731658935547
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 0,
+   "train_minutes": 13.7698029200236,
+   "eval": {
+    "sighted": 3.6843624909718833,
+    "first-step only": 3.6855223973592124,
+    "no sensing": 2.648199717203776
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 1,
+   "train_minutes": 14.03870921532313,
+   "eval": {
+    "sighted": 3.999999205271403,
+    "first-step only": 3.6897661685943604,
+    "no sensing": 1.638720432917277
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 2,
+   "train_minutes": 13.294550406932832,
+   "eval": {
+    "sighted": 3.934055725733439,
+    "first-step only": 4.9348452885945635,
+    "no sensing": 3.624228318532308
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-each",
+   "scenario": "balance",
+   "seed": 0,
+   "train_minutes": 12.867673488457998,
+   "eval": {
+    "sighted": 72.83362579345703,
+    "first-step only": -4.058490514755249,
+    "no sensing": -5.497722625732422
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-each",
+   "scenario": "balance",
+   "seed": 1,
+   "train_minutes": 12.843804244200388,
+   "eval": {
+    "sighted": 73.6744384765625,
+    "first-step only": -0.6595531503359476,
+    "no sensing": -0.29972503582636517
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-each",
+   "scenario": "balance",
+   "seed": 2,
+   "train_minutes": 12.911459990342458,
+   "eval": {
+    "sighted": 68.84178797403972,
+    "first-step only": -2.309683163960775,
+    "no sensing": -4.464618921279907
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-each",
+   "scenario": "give_way",
+   "seed": 0,
+   "train_minutes": 13.49646898508072,
+   "eval": {
+    "sighted": 3.665433883666992,
+    "first-step only": 3.660630464553833,
+    "no sensing": 3.6650463740030923
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-each",
+   "scenario": "give_way",
+   "seed": 1,
+   "train_minutes": 13.788817711671193,
+   "eval": {
+    "sighted": 3.684676011403402,
+    "first-step only": 3.643255631128947,
+    "no sensing": 3.639812390009562
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-each",
+   "scenario": "give_way",
+   "seed": 2,
+   "train_minutes": 13.806936832269033,
+   "eval": {
+    "sighted": 3.6796234448750815,
+    "first-step only": 1.0966866811116536,
+    "no sensing": 1.08537761370341
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-none",
+   "scenario": "balance",
+   "seed": 0,
+   "train_minutes": 13.12727233171463,
+   "eval": {
+    "sighted": 67.38756942749023,
+    "first-step only": -5.538988431294759,
+    "no sensing": -6.925685882568359
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-none",
+   "scenario": "balance",
+   "seed": 1,
+   "train_minutes": 13.133683876196544,
+   "eval": {
+    "sighted": 72.35568237304688,
+    "first-step only": -0.52399742603302,
+    "no sensing": 0.42102543512980145
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-none",
+   "scenario": "balance",
+   "seed": 2,
+   "train_minutes": 13.161247054735819,
+   "eval": {
+    "sighted": 69.2509536743164,
+    "first-step only": -13.681583086649576,
+    "no sensing": -14.140387852986654
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-none",
+   "scenario": "give_way",
+   "seed": 0,
+   "train_minutes": 13.288170409202575,
+   "eval": {
+    "sighted": 4.352499961853027,
+    "first-step only": 0.7688441276550293,
+    "no sensing": 0.7518326242764791
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-none",
+   "scenario": "give_way",
+   "seed": 1,
+   "train_minutes": 13.387245913346609,
+   "eval": {
+    "sighted": 5.00056250890096,
+    "first-step only": 0.044259866078694664,
+    "no sensing": 0.0008269945780436198
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "plain-none",
+   "scenario": "give_way",
+   "seed": 2,
+   "train_minutes": 13.35082086722056,
+   "eval": {
+    "sighted": 4.5146026611328125,
+    "first-step only": 0.46873830755551654,
+    "no sensing": 0.4497736891110738
+   },
+   "train_prob": 0.1
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 0,
+   "train_prob": 0.02,
+   "train_minutes": 10.218481775124868,
+   "eval": {
+    "sighted": 3.684915860493978,
+    "first-step only": 4.986679236094157,
+    "no sensing": 2.5716143449147544,
+    "each agent p=0.1": 3.688990513483683,
+    "each agent p=0.2": 3.689061959584554,
+    "each agent p=0.5": 3.6921093463897705
+   }
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 1,
+   "train_prob": 0.02,
+   "train_minutes": 10.706909302870432,
+   "eval": {
+    "sighted": 3.9979105790456138,
+    "first-step only": 3.9594030380249023,
+    "no sensing": 0.0006776650746663412,
+    "each agent p=0.1": 3.98911460240682,
+    "each agent p=0.2": 3.987272024154663,
+    "each agent p=0.5": 3.947578032811483
+   }
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 2,
+   "train_prob": 0.02,
+   "train_minutes": 10.300519259770711,
+   "eval": {
+    "sighted": 3.679884990056356,
+    "first-step only": 5.415925979614258,
+    "no sensing": 0.6231898069381714,
+    "each agent p=0.1": 3.6793318589528403,
+    "each agent p=0.2": 3.7023956775665283,
+    "each agent p=0.5": 3.9212609926859536
+   }
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 0,
+   "train_prob": 0.05,
+   "train_minutes": 10.418809203306834,
+   "eval": {
+    "sighted": 3.6851977507273355,
+    "first-step only": 4.806482474009196,
+    "no sensing": 2.6922476291656494,
+    "each agent p=0.1": 3.6894721190134683,
+    "each agent p=0.2": 3.689526319503784,
+    "each agent p=0.5": 3.689527750015259
+   }
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 1,
+   "train_prob": 0.05,
+   "train_minutes": 10.569708402951559,
+   "eval": {
+    "sighted": 4.001079082489014,
+    "first-step only": 3.68518074353536,
+    "no sensing": 0.0010422070821126301,
+    "each agent p=0.1": 3.9956666628519693,
+    "each agent p=0.2": 4.005107720692952,
+    "each agent p=0.5": 4.004642883936564
+   }
+  },
+  {
+   "variant": "aware-memory-each",
+   "scenario": "give_way",
+   "seed": 2,
+   "train_prob": 0.05,
+   "train_minutes": 10.600886313120524,
+   "eval": {
+    "sighted": 3.6797600587209067,
+    "first-step only": 3.6805558999379477,
+    "no sensing": 1.1092907985051472,
+    "each agent p=0.1": 3.683290402094523,
+    "each agent p=0.2": 3.694164991378784,
+    "each agent p=0.5": 3.711894989013672
+   }
+  }
+ ]
+}
