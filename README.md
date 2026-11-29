@@ -342,7 +342,23 @@ Mean episode reward over 3 seeds. With no blindness, every policy scores 70–73
 | Each-agent blindness | 3.68 | 3.53 | 3.17 | 2.93 |
 | Each-agent blindness + flag and memory | 3.87 | **3.87** | **3.85** | **3.83** |
 
-Memory makes the give_way policy almost immune to blindness: it loses 1% of its reward when every agent is blind half the time, while the plain policies lose 22% and 72%. Unlike in balance, though, it isn't free. With no blindness it scores 16% less than the policy trained without blindness, which stays ahead until blindness reaches about 10–20%. It beats plain blindness training at every level.
+The memory policy barely loses reward under blindness here, but a sensing test shows why, and it isn't robustness in a useful sense.
+
+**Do the policies use what they see?** `experiments/run_ablation.py` evaluates the same policies with their sensors cut off: blind after each episode's first observation, or with every observation zeroed.
+
+| Scenario | Trained with | Sighted | First observation only | No sensing |
+|---|---|---|---|---|
+| balance | No blindness | 69.7 | −6.6 | −6.9 |
+| balance | Each-agent blindness | 71.8 | −2.3 | −3.4 |
+| balance | Each-agent blindness + memory | 78.2 | 16.5 | −6.4 |
+| give_way | No blindness | 4.62 | 0.43 | 0.40 |
+| give_way | Each-agent blindness | 3.68 | 2.80 | 2.80 |
+| give_way | Each-agent blindness + memory | 3.87 | 4.10 | 2.64 |
+
+- **In balance, every policy depends on sensing**, so the balance results above reflect real robustness: the memory policy copes with blindness while still steering by what it sees.
+- **In give_way, the blindness-trained policies mostly follow a fixed routine.** The memory policy scores as well from the first observation alone as with full sight, and the plain one keeps 76% of its reward with no sensing at all. That's why blindness barely affects them. The policy trained without blindness is the only one there that steers by what it sees, and it scores highest when nobody is blind (4.62).
+
+So in give_way, training with blindness pushes agents towards a routine that needs little sensing. That's robust, but it gives up the 16% that reacting to the other agent is worth.
 
 **The scenarios that didn't learn** (wheel, ball_passage) still don't with a longer horizon (`gamma` 0.99, GAE λ 0.95) or more exploration (entropy 0.01), 100 iterations, 2 seeds each. They likely need reward shaping or a different setup.
 
