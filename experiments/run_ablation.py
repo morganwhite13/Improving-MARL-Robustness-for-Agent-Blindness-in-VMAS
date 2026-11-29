@@ -12,8 +12,12 @@ robustness test, in three conditions:
 If a policy scores about the same with no sensing as sighted, it has learned a
 fixed routine rather than reacting to what it sees.
 
-Usage: python experiments/run_ablation.py <variant>[@<scenario>] <seed> <out.json>
+It also evaluates each-agent blindness (1-10 steps) at probabilities 0.1,
+0.2 and 0.5, as in the robustness test.
+
+Usage: python experiments/run_ablation.py <variant>[@<scenario>] <seed> <out.json> [train_prob]
   variants: plain-none, plain-each, aware-memory-each
+  train_prob: training blindness probability (default 0.1, as in run_variant.py)
 """
 import json
 import os
@@ -48,21 +52,25 @@ class NoSensing(Transform):
 TRAIN = {"plain-none": ("none", "none"), "plain-each": ("each-steps", "none"),
          "aware-memory-each": ("each-steps", "memory")}
 CONDITIONS = {"sighted": "none", "first-step only": "all-every-step", "no sensing": NoSensing}
+EACH_PROBS = [0.1, 0.2, 0.5]
 
 name, seed, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+train_prob = float(sys.argv[4]) if len(sys.argv) > 4 else 0.1
 variant, scenario = (name.split("@") + ["balance"])[:2]
 blindness, aware = TRAIN[variant]
 torch.set_num_threads(1)
 cfg = ORIGINAL.with_(n_iters=int(os.environ.get("ABL_ITERS", 100)))
 
-env = make_env(scenario=scenario, blindness=blindness, aware=aware)
+env = make_env(scenario=scenario, blindness=blindness, blind_prob=train_prob, aware=aware)
 torch.manual_seed(seed)
 env.set_seed(seed)
 start = time.time()
 result = train(env, cfg)
-record = {"variant": variant, "scenario": scenario, "seed": seed, "train_minutes": (time.time() - start) / 60,
+record = {"variant": variant, "scenario": scenario, "seed": seed, "train_prob": train_prob, "train_minutes": (time.time() - start) / 60,
           "eval": {label: evaluate(result.policy, lambda kind=kind: make_env(scenario=scenario, blindness=kind,
                                                                              aware=aware), seed=1000 + seed)
                    for label, kind in CONDITIONS.items()}}
+record["eval"].update({f"each agent p={p}": evaluate(result.policy, lambda p=p: make_env(
+    scenario=scenario, blindness="each-steps", blind_prob=p, aware=aware), seed=1000 + seed) for p in EACH_PROBS})
 json.dump(record, open(out, "w"), indent=1)
 print(f"DONE {name} seed={seed}: " + ", ".join(f"{k} {v:.2f}" for k, v in record["eval"].items()), flush=True)
