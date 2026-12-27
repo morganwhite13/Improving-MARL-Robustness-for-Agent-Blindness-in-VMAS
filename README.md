@@ -401,6 +401,8 @@ They need the first observation (with none they score about 1), but they score a
 
 Telling the policy how stale its memory is doesn't help either. With `make_env(aware="memory-age")`, a blind agent also sees how many steps it has been blind (divided by 10, at most 1). Trained the same way, 3 seeds each, it scores within a point of plain held memory everywhere: 75.0 sighted and 43.1 at each-agent p = 0.5 in balance (vs 73.9 and 43.0), and 3.80 and 3.87 in give_way (vs 3.87 and 3.83).
 
+Nor does letting the policy learn its own short memory. With `make_env(aware="stack4")`, each agent sees the blind flag and its last 4 observations, so a policy could learn to carry information through a blind spell. After 100 iterations it hasn't: in balance it scores 47.9 at each-agent p = 0.2 and 5.6 at p = 0.5, no better than plain blindness training (43.1 and 5.7) and far below held memory (67.7 and 43.0). In give_way it matches plain training too. Handing the agent its last real observation works; making it learn that from raw history doesn't, at least within this training budget.
+
 So holding the last observation remains the better choice. Fading doesn't recover what give_way agents lose by training with blindness.
 
 **In a third scenario, navigation, memory doesn't help, and blindness barely hurts.** In navigation, 3 agents each steer to their own goal using lidar. Same training (100 iterations, each-agent blindness 10% where used), 3 seeds each (`experiments/run_ablation.py <variant>@navigation`):

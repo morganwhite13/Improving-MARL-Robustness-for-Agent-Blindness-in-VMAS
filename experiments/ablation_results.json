@@ -1,5 +1,5 @@
 {
- "description": "Sensing ablation from experiments/run_ablation.py: each policy retrained exactly as in variants_results.json (100 iterations, same seeds; the sighted scores reproduce it) and evaluated deterministically on fresh environments seeded 1000 + seed, 3 rollouts: sighted, blind after each episode's first observation ('first-step only'), and with every observation zeroed ('no sensing'). Runs with train_prob other than 0.1 were trained with that blindness probability and also evaluated with each-agent blindness at p = 0.1, 0.2 and 0.5. Balance memory runs were redone after fixing a memory leak on partial resets (a blind agent's memory took the unblinded observation whenever another env reset). Runs named aware-fade-each / aware-fade0.4-each use memory that fades by 0.7 / 0.4 per blind step and are also evaluated with each-agent blindness. Runs named aware-memory-age-each also give the policy how long it has been blind (steps / 10, at most 1). Navigation runs (3 agents) test the same variants on a third scenario.",
+ "description": "Sensing ablation from experiments/run_ablation.py: each policy retrained exactly as in variants_results.json (100 iterations, same seeds; the sighted scores reproduce it) and evaluated deterministically on fresh environments seeded 1000 + seed, 3 rollouts: sighted, blind after each episode's first observation ('first-step only'), and with every observation zeroed ('no sensing'). Runs with train_prob other than 0.1 were trained with that blindness probability and also evaluated with each-agent blindness at p = 0.1, 0.2 and 0.5. Balance memory runs were redone after fixing a memory leak on partial resets (a blind agent's memory took the unblinded observation whenever another env reset). Runs named aware-fade-each / aware-fade0.4-each use memory that fades by 0.7 / 0.4 per blind step and are also evaluated with each-agent blindness. Runs named aware-memory-age-each also give the policy how long it has been blind (steps / 10, at most 1). Navigation runs (3 agents) test the same variants on a third scenario. Runs named aware-stack4-each give the policy the blind flag plus its last 4 observations (CatFrames).",
  "runs": [
   {
    "variant": "aware-memory-each",
@@ -674,6 +674,96 @@
     "each agent p=0.1": 2.98345947265625,
     "each agent p=0.2": 3.0534417629241943,
     "each agent p=0.5": 2.601815700531006
+   }
+  },
+  {
+   "variant": "aware-stack4-each",
+   "scenario": "balance",
+   "seed": 0,
+   "train_prob": 0.1,
+   "train_minutes": 12.307080813248952,
+   "eval": {
+    "sighted": 71.91839599609375,
+    "first-step only": -3.707096894582113,
+    "no sensing": -5.677908738454183,
+    "each agent p=0.1": 53.781005859375,
+    "each agent p=0.2": 41.64061737060547,
+    "each agent p=0.5": 6.566429456075032
+   }
+  },
+  {
+   "variant": "aware-stack4-each",
+   "scenario": "balance",
+   "seed": 1,
+   "train_prob": 0.1,
+   "train_minutes": 12.312102683385213,
+   "eval": {
+    "sighted": 70.02153778076172,
+    "first-step only": -3.1606701215108237,
+    "no sensing": -5.453770637512207,
+    "each agent p=0.1": 67.88132222493489,
+    "each agent p=0.2": 47.85505930582682,
+    "each agent p=0.5": 4.181913057963054
+   }
+  },
+  {
+   "variant": "aware-stack4-each",
+   "scenario": "balance",
+   "seed": 2,
+   "train_prob": 0.1,
+   "train_minutes": 12.25093116760254,
+   "eval": {
+    "sighted": 72.86380259195964,
+    "first-step only": -1.956637978553772,
+    "no sensing": -5.982862154642741,
+    "each agent p=0.1": 67.56743621826172,
+    "each agent p=0.2": 54.069098154703774,
+    "each agent p=0.5": 5.913018862406413
+   }
+  },
+  {
+   "variant": "aware-stack4-each",
+   "scenario": "give_way",
+   "seed": 0,
+   "train_prob": 0.1,
+   "train_minutes": 12.252003117402394,
+   "eval": {
+    "sighted": 3.685772180557251,
+    "first-step only": 1.3243531386057537,
+    "no sensing": 1.272709329922994,
+    "each agent p=0.1": 3.6887780825297036,
+    "each agent p=0.2": 3.6578725973765054,
+    "each agent p=0.5": 2.7117092609405518
+   }
+  },
+  {
+   "variant": "aware-stack4-each",
+   "scenario": "give_way",
+   "seed": 1,
+   "train_prob": 0.1,
+   "train_minutes": 12.25172507762909,
+   "eval": {
+    "sighted": 3.684572696685791,
+    "first-step only": 3.6803437868754068,
+    "no sensing": 3.6805843512217202,
+    "each agent p=0.1": 3.6752355893452964,
+    "each agent p=0.2": 3.4905760288238525,
+    "each agent p=0.5": 3.4328694343566895
+   }
+  },
+  {
+   "variant": "aware-stack4-each",
+   "scenario": "give_way",
+   "seed": 2,
+   "train_prob": 0.1,
+   "train_minutes": 12.318479748566945,
+   "eval": {
+    "sighted": 3.6864511966705322,
+    "first-step only": 3.681041876475016,
+    "no sensing": 3.680720567703247,
+    "each agent p=0.1": 3.6452751954396567,
+    "each agent p=0.2": 3.453401247660319,
+    "each agent p=0.5": 3.298428773880005
    }
   }
  ]
