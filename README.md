@@ -460,6 +460,11 @@ python -m marl_blindness train --blindness one-steps --preset tuned --iters 100 
 
 # Evaluate it on fresh episodes when every agent can go blind
 python -m marl_blindness evaluate policy.pt --blindness each-steps --probs 0 0.1 0.2
+
+# A memory policy (a blind agent keeps its last real observation); evaluate
+# takes the scenario, team size and aware setting from the saved policy
+python -m marl_blindness train --blindness each-steps --aware memory --iters 100 --save-policy memory.pt
+python -m marl_blindness evaluate memory.pt --blindness each-steps --probs 0 0.2 0.5
 ```
 
 ```python
