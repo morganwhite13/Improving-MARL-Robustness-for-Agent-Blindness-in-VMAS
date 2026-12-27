@@ -19,11 +19,14 @@ from .evaluation import evaluate, load_policy, save_policy
 from .training import train
 
 
-def env_args(parser):
-    parser.add_argument("--scenario", default="balance")
-    parser.add_argument("--agents", type=int, default=3, help="ignored by scenarios with a fixed team size")
+def env_args(parser, saved=False):
+    """Environment options. With saved=True they default to the saved policy's settings."""
+    note = " (default: as trained)" if saved else ""
+    parser.add_argument("--scenario", default=None if saved else "balance", help="scenario" + note)
+    parser.add_argument("--agents", type=int, default=None if saved else 3,
+                        help="ignored by scenarios with a fixed team size" + note)
     parser.add_argument("--blindness", choices=BLINDNESS, default="none")
-    parser.add_argument("--max-blind-steps", type=int, default=10)
+    parser.add_argument("--max-blind-steps", type=int, default=None if saved else 10, help="longest blind spell" + note)
 
 
 def cmd_train(args):
@@ -53,6 +56,10 @@ def cmd_train(args):
 
 def cmd_evaluate(args):
     torch.set_num_threads(args.threads)
+    trained = torch.load(args.policy, weights_only=False)["env"]
+    for arg, key in (("scenario", "scenario"), ("agents", "n_agents"), ("max_blind_steps", "max_blind_steps")):
+        if getattr(args, arg) is None:
+            setattr(args, arg, trained[key])
     probe = make_env(scenario=args.scenario, n_agents=args.agents, num_envs=1)
     policy, saved = load_policy(args.policy, probe)
     max_steps = saved["config"]["max_steps"]
@@ -83,7 +90,7 @@ def main(argv=None):
 
     e = sub.add_parser("evaluate", help="evaluate a saved policy on fresh episodes")
     e.add_argument("policy")
-    env_args(e)
+    env_args(e, saved=True)
     e.add_argument("--probs", type=float, nargs="+", default=[0.0, 0.1], help="blindness probabilities to test")
     e.add_argument("--seed", type=int, default=1000)
     e.add_argument("--rollouts", type=int, default=3)

@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import torch  # noqa: E402
 
 from marl_blindness import ORIGINAL, evaluate, make_env, train  # noqa: E402
+from marl_blindness.blindness import BlindOneRandomAgentIfProbabilityForJSteps  # noqa: E402
 
 EVAL_TYPES = {"One agent, 1-10 steps": "one-steps", "Each agent, 1-10 steps": "each-steps"}
 EVAL_PROBS = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5]
@@ -64,7 +65,10 @@ elif variant in PLAIN:
     env = make_env(scenario=scenario, blindness=PLAIN[variant])
 elif variant == "curriculum":
     env = make_env(scenario=scenario, blindness="one-steps", blind_prob=0.0)
-    blindness = env.transform  # the outermost transform is the blindness
+    # The nested TransformedEnvs merge into one Compose(RewardSum, blindness);
+    # env.transform is that Compose, so take the blindness out of it.
+    blindness = env.transform[-1]
+    assert isinstance(blindness, BlindOneRandomAgentIfProbabilityForJSteps)
 
     def progress(i, reward):
         blindness._blind_prob = 0.1 * min(1.0, (i + 1) / 50)  # for the next iteration's data

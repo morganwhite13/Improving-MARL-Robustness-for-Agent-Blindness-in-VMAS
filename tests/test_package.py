@@ -72,8 +72,9 @@ def test_saved_policy_reloads_and_acts_identically(tmp_path):
 def test_command_line_trains_and_evaluates(tmp_path):
     env = {**os.environ, "PYTHONPATH": REPO}
     run = subprocess.run(
+        # give_way, so evaluate has to take the scenario from the saved policy rather than its balance default
         [sys.executable, "-m", "marl_blindness", "train", "--iters", "1", "--blindness", "one",
-         "--out", str(tmp_path / "run.json"), "--save-policy", str(tmp_path / "p.pt")],
+         "--scenario", "give_way", "--out", str(tmp_path / "run.json"), "--save-policy", str(tmp_path / "p.pt")],
         capture_output=True, text=True, env=env, timeout=600,
     )
     assert run.returncode == 0, run.stderr
