@@ -83,6 +83,8 @@ class BlindnessAwareObservation(Transform):
                 self.blind_steps = fresh_steps
             else:
                 self.blind_steps = torch.where(env_reset, fresh_steps, self.blind_steps)
+        # Rows of envs that aren't resetting are discarded: TorchRL's _update_during_reset keeps
+        # their previous (blinded, augmented) observation, so only the state above matters for them.
         tensordict_reset.set(OBS_KEY, torch.cat([obs, *self._extra(blind, obs.dtype)], dim=-1))
         return tensordict_reset
 
