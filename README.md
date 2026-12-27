@@ -26,6 +26,7 @@ A Multi-Agent Reinforcement Learning research project investigating how cooperat
 | Which PPO settings help? | Clip 0.3, smaller minibatches and more epochs; the defaults undertrain in 25 iterations | [Experiments 3–5](#experiments-3-5-re-run-clip-value-minibatch-size-epochs) |
 | Does tuning give +86%? | About +32%, and the reported best combination isn't the best | [Hyperparameter re-run](#hyperparameter-re-run) |
 | Does it carry over to other VMAS scenarios? | Blindness works in all five. Where agents learn, it costs 6–16% after 100 iterations (more at 25, mostly from slower learning); wheel and ball_passage don't learn even then | [Scenarios](#vmas-scenarios-re-run) |
+| Can agents be made robust to blindness? (new) | In balance, yes: a blind agent that keeps its last real observation keeps 59% of the team's reward when each agent is blind half the time, vs 7% without (6 seeds). In give_way and navigation it adds nothing | [Blindness-aware agents](#beyond-the-original-experiments-blindness-aware-agents-and-a-curriculum) |
 
 
 ### Real-World Applications
