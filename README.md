@@ -403,7 +403,7 @@ Telling the policy how stale its memory is doesn't help either. With `make_env(a
 
 Nor does letting the policy learn its own short memory. With `make_env(aware="stack4")`, each agent sees the blind flag and its last 4 observations, so a policy could learn to carry information through a blind spell. After 100 iterations it hasn't: in balance it scores 47.9 at each-agent p = 0.2 and 5.6 at p = 0.5, no better than plain blindness training (43.1 and 5.7) and far below held memory (67.7 and 43.0). In give_way it matches plain training too. Handing the agent its last real observation works; making it learn that from raw history doesn't, at least within this training budget.
 
-So holding the last observation remains the better choice. Fading doesn't recover what give_way agents lose by training with blindness.
+So holding the last real observation remains the best of these options, and none of them recovers what give_way agents lose by training with blindness.
 
 **In a third scenario, navigation, memory doesn't help, and blindness barely hurts.** In navigation, 3 agents each steer to their own goal using lidar. Same training (100 iterations, each-agent blindness 10% where used), 3 seeds each (`experiments/run_ablation.py <variant>@navigation`):
 
@@ -420,7 +420,7 @@ So memory is a large win in balance, where losing sight of the package is costly
 
 **The scenarios that didn't learn** (wheel, ball_passage) still don't with a longer horizon (`gamma` 0.99, GAE λ 0.95) or more exploration (entropy 0.01), 100 iterations, 2 seeds each. They likely need reward shaping or a different setup.
 
-To reproduce: `python experiments/run_variant.py <variant> <seed> <out.json>` (variants: `aware-flag`, `aware-memory`, `aware-memory-each`, `plain-none`, `plain-each`, `curriculum`, any of these with `@<scenario>`, `stuck:<scenario>:<setting>`), merge into `experiments/variants_results.json`, then `python experiments/plot_variants.py`.
+To reproduce: `python experiments/run_variant.py <variant> <seed> <out.json>` (variants: `aware-flag`, `aware-memory`, `aware-memory-each`, `plain-none`, `plain-each`, `curriculum`, any of these with `@<scenario>`, `stuck:<scenario>:<setting>`), merge into `experiments/variants_results.json`, then `python experiments/plot_variants.py`. The sensing tests and the memory variants use `python experiments/run_ablation.py <variant>[@<scenario>] <seed> <out.json> [train_prob]` (variants: `plain-none`, `plain-each`, `aware-memory-each`, `aware-fade-each`, `aware-fade0.4-each`, `aware-memory-age-each`, `aware-stack4-each`), merged into `experiments/ablation_results.json`. Every `aware` option is available in `make_env`: `flag`, `memory`, `memory-age`, `fade`/`fade<factor>`, `stack<N>`.
 
 ## 🚀 Getting Started
 
