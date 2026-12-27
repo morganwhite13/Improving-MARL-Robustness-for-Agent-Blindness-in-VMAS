@@ -329,6 +329,16 @@ Mean episode reward over 3 seeds. With no blindness, every policy scores 70–78
 
 These numbers were corrected after two bugs were fixed. The curriculum's schedule never reached the blindness transform, so the earlier curriculum row came from a policy trained with no blindness. And on partial resets, the memory stored the unblinded observation of envs still mid-episode, so a blind memory agent saw one real observation each time another env reset. That inflated the earlier memory rows (for example, 51.6 instead of 43.0 at each-agent p = 0.5).
 
+**Three more seeds confirm it.** Seeds 3–5 of the main comparison, added later, give the same picture. Over all 6 seeds (mean ± standard deviation):
+
+| Trained with | No blindness | One agent blind, p = 0.5 | Each agent blind, p = 0.1 | p = 0.2 | p = 0.5 |
+|---|---|---|---|---|---|
+| Each-agent blindness | 71.2 ± 3.1 | 64.8 ± 2.4 | 61.0 ± 3.1 | 40.9 ± 11.1 | 5.2 ± 2.2 |
+| One-agent blindness + flag and memory | 75.4 ± 3.4 | 72.1 ± 4.4 | 72.1 ± 4.4 | 68.4 ± 4.0 | 43.0 ± 4.7 |
+| Each-agent blindness + flag and memory | 75.3 ± 4.6 | 76.3 ± 3.5 | 73.9 ± 4.4 | 68.7 ± 3.0 | 44.5 ± 3.3 |
+
+Under heavy blindness the memory policies' lead is many times the spread between seeds; with no blindness their small edge (about 4) is about one standard deviation. (Retraining plain each-agent seed 0 with `run_variant.py` reproduces the robustness test's policy exactly, so the two scripts' results are comparable.)
+
 ![Evaluation reward against blindness probability for each variant](experiments/variants.png)
 
 - **Memory makes the team far more robust.** With a blind agent keeping its last real observation, the team keeps 94% of its reward when one agent is blind half the time. When every agent can go blind 20% of the time, it scores 68–70 against at most 43 for any plain policy, even though one memory policy only trained with one agent blinded at a time. It costs nothing when no one is blind.
