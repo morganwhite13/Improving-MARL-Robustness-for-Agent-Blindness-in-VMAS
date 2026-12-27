@@ -48,6 +48,16 @@ def test_fading_memory_shrinks_the_held_observation_each_blind_step():
         BlindnessAwareObservation(memory=True, decay=1.5)
 
 
+def test_age_counts_blind_steps_and_resets_when_sight_returns():
+    t = BlindnessAwareObservation(memory=True, age=True)
+    step(t, torch.tensor([[[4.0, 8.0]]]))
+    ages = [step(t, o)[0, 0, -1].item() for o in [torch.zeros(1, 1, 2)] * 3 + [torch.ones(1, 1, 2)]]
+    assert ages == pytest.approx([0.1, 0.2, 0.3, 0.0])
+    for _ in range(15):
+        out = step(t, torch.zeros(1, 1, 2))
+    assert out[0, 0].tolist() == [1.0, 1.0, 1.0, 1.0]  # held observation, flag, age capped at 1
+
+
 def test_reset_forgets_memory_only_for_reset_environments():
     t = BlindnessAwareObservation(memory=True)
     step(t, torch.ones(2, 2, 3))
@@ -71,13 +81,14 @@ def test_partial_reset_does_not_leak_sight_to_a_blind_agent():
     assert out[1, 0].tolist() == [1.0, 1.0, 1.0]  # still the old memory, not the 7s
 
 
-@pytest.mark.parametrize("aware", ["flag", "memory", "fade", "fade0.5"])
+@pytest.mark.parametrize("aware", ["flag", "memory", "fade", "fade0.5", "memory-age"])
 def test_aware_env_passes_spec_checks_and_flags_blindness(aware):
     env = make_env(blindness="each-steps", blind_prob=0.5, num_envs=8, max_steps=20, aware=aware)
     check_env_specs(env)
     obs = env.rollout(15, break_when_any_done=False).get(("next", "agents", "observation"))
-    assert obs.shape[-1] == 17  # balance has 16 observation values, plus the flag
-    flags = obs[..., -1]
+    extra = 2 if aware == "memory-age" else 1
+    assert obs.shape[-1] == 16 + extra  # balance has 16 observation values, plus the flag (and age)
+    flags = obs[..., 16]
     assert ((flags == 0) | (flags == 1)).all() and flags.any() and not flags.all()
 
 

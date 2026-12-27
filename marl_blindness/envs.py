@@ -44,7 +44,8 @@ def make_env(
     agents and returns a transform. aware adds a "blind" flag to each agent's
     observation ("flag"), plus its last seen observation while blind ("memory"),
     or that observation fading by a factor on each blind step ("fade" for 0.7,
-    or "fade0.5" and so on for another factor).
+    or "fade0.5" and so on for another factor), or held memory plus how many
+    steps the agent has been blind ("memory-age").
 
     Some scenarios (give_way, ball_passage, multi_give_way) fix their own number
     of agents and ignore n_agents; the returned env's n_agents is the real one.
@@ -82,6 +83,8 @@ def _aware_transform(aware: str) -> BlindnessAwareObservation:
         return BlindnessAwareObservation()
     if aware == "memory":
         return BlindnessAwareObservation(memory=True)
+    if aware == "memory-age":
+        return BlindnessAwareObservation(memory=True, age=True)
     if aware.startswith("fade"):
         return BlindnessAwareObservation(memory=True, decay=float(aware[4:] or 0.7))
-    raise ValueError(f"unknown aware option {aware!r}: use none, flag, memory, fade or fade<factor>")
+    raise ValueError(f"unknown aware option {aware!r}: use none, flag, memory, memory-age, fade or fade<factor>")
