@@ -340,6 +340,8 @@ These numbers were corrected after two bugs were fixed. The curriculum's schedul
 
 Under heavy blindness the memory policies' lead is many times the spread between seeds; with no blindness their small edge (about 4) is about one standard deviation. (Retraining plain each-agent seed 0 with `run_variant.py` reproduces the robustness test's policy exactly, so the two scripts' results are comparable.)
 
+**Longer training doesn't close the gap.** Trained for 200 iterations instead of 100 (seeds 0–2, `experiments/long_results.json`), both policies end where they were: at each-agent p = 0.5, plain each-agent training scores 6.1 ± 5.0 (5.7 at 100 iterations) and memory 39.6 ± 4.8 (43.0). Both have plateaued by 100 iterations, so memory's lead comes from what the agent sees, not from extra training.
+
 ![Evaluation reward against blindness probability for each variant](experiments/variants.png)
 
 - **Memory makes the team far more robust.** With a blind agent keeping its last real observation, the team keeps 94% of its reward when one agent is blind half the time. When every agent can go blind 20% of the time, it scores 68–70 against at most 43 for any plain policy, even though one memory policy only trained with one agent blinded at a time. It costs nothing when no one is blind.
