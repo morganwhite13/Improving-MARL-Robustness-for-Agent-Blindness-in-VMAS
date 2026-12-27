@@ -18,7 +18,8 @@ It also evaluates each-agent blindness (1-10 steps) at probabilities 0.1,
 Usage: python experiments/run_ablation.py <variant>[@<scenario>] <seed> <out.json> [train_prob]
   variants: plain-none, plain-each, aware-memory-each, aware-fade-each (memory fading
             by 0.7 per blind step), aware-fade0.4-each, aware-memory-age-each
-            (memory plus how long the agent has been blind)
+            (memory plus how long the agent has been blind), aware-stack4-each (flag plus
+            the last 4 observations)
   train_prob: training blindness probability (default 0.1, as in run_variant.py)
 """
 import json
@@ -53,7 +54,8 @@ class NoSensing(Transform):
 
 TRAIN = {"plain-none": ("none", "none"), "plain-each": ("each-steps", "none"),
          "aware-memory-each": ("each-steps", "memory"), "aware-fade-each": ("each-steps", "fade"),
-         "aware-fade0.4-each": ("each-steps", "fade0.4"), "aware-memory-age-each": ("each-steps", "memory-age")}
+         "aware-fade0.4-each": ("each-steps", "fade0.4"), "aware-memory-age-each": ("each-steps", "memory-age"),
+         "aware-stack4-each": ("each-steps", "stack4")}
 CONDITIONS = {"sighted": "none", "first-step only": "all-every-step", "no sensing": NoSensing}
 EACH_PROBS = [0.1, 0.2, 0.5]
 

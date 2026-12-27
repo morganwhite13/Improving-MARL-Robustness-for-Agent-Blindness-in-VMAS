@@ -1,11 +1,12 @@
 """VMAS environments with optional blindness, built the way the training script builds them."""
 from collections.abc import Callable
 
-from torchrl.envs import RewardSum, Transform, TransformedEnv
+from torchrl.envs import CatFrames, Compose, RewardSum, Transform, TransformedEnv
 from torchrl.envs.libs.vmas import VmasEnv
 
 from .aware import BlindnessAwareObservation
 from .blindness import (
+    OBS_KEY,
     BlindAllAgentsEveryStep,
     BlindOneRandomAgentEveryStep,
     BlindOneRandomAgentIfProbability,
@@ -45,7 +46,8 @@ def make_env(
     observation ("flag"), plus its last seen observation while blind ("memory"),
     or that observation fading by a factor on each blind step ("fade" for 0.7,
     or "fade0.5" and so on for another factor), or held memory plus how many
-    steps the agent has been blind ("memory-age").
+    steps the agent has been blind ("memory-age"), or the flag plus the last N
+    observations stacked ("stack4" and so on), a short memory the policy learns to use.
 
     Some scenarios (give_way, ball_passage, multi_give_way) fix their own number
     of agents and ignore n_agents; the returned env's n_agents is the real one.
@@ -78,13 +80,16 @@ def set_blind_prob(env: TransformedEnv, blind_prob: float) -> None:
         t._blind_prob = blind_prob
 
 
-def _aware_transform(aware: str) -> BlindnessAwareObservation:
+def _aware_transform(aware: str) -> Transform:
     if aware == "flag":
         return BlindnessAwareObservation()
     if aware == "memory":
         return BlindnessAwareObservation(memory=True)
     if aware == "memory-age":
         return BlindnessAwareObservation(memory=True, age=True)
+    if aware.startswith("stack"):
+        return Compose(BlindnessAwareObservation(), CatFrames(N=int(aware[5:]), dim=-1, in_keys=[OBS_KEY]))
     if aware.startswith("fade"):
         return BlindnessAwareObservation(memory=True, decay=float(aware[4:] or 0.7))
-    raise ValueError(f"unknown aware option {aware!r}: use none, flag, memory, memory-age, fade or fade<factor>")
+    raise ValueError(f"unknown aware option {aware!r}: "
+                     "use none, flag, memory, memory-age, stack<N>, fade or fade<factor>")

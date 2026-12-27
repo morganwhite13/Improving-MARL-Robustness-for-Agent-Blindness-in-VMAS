@@ -81,6 +81,14 @@ def test_partial_reset_does_not_leak_sight_to_a_blind_agent():
     assert out[1, 0].tolist() == [1.0, 1.0, 1.0]  # still the old memory, not the 7s
 
 
+def test_stacked_frames_hold_the_last_n_flagged_observations():
+    env = make_env(blindness="each-steps", blind_prob=0.5, num_envs=4, max_steps=10, aware="stack3")
+    check_env_specs(env)
+    obs = env.rollout(8, break_when_any_done=False).get(("next", "agents", "observation"))
+    assert obs.shape[-1] == 3 * 17  # 3 frames of 16 values plus the flag
+    assert torch.equal(obs[:, 1:, :, :34], obs[:, :-1, :, 17:])  # each step shifts the frames by one
+
+
 @pytest.mark.parametrize("aware", ["flag", "memory", "fade", "fade0.5", "memory-age"])
 def test_aware_env_passes_spec_checks_and_flags_blindness(aware):
     env = make_env(blindness="each-steps", blind_prob=0.5, num_envs=8, max_steps=20, aware=aware)
