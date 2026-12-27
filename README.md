@@ -412,14 +412,18 @@ So holding the last real observation remains the best of these options, and none
 | give_way | No blindness | **4.62** | 0.43 | 0.40 | 3.13 | 1.31 |
 | give_way | Memory, blindness from the start | 3.87 | 4.10 | 2.64 | 3.85 | 3.83 |
 | give_way | **Memory, blindness added late** | 4.16 | 4.72 | 1.39 | **4.71** | **4.57** |
+| give_way | No memory, blindness added late | 3.99 | 0.86 | 0.85 | 3.15 | 1.42 |
 | balance | Memory, blindness from the start | 73.9 | 2.2 | −9.9 | 67.7 | 43.0 |
 | balance | **Memory, blindness added late** | **78.5** | 2.6 | −11.6 | **73.9** | **45.6** |
+| balance | No memory, blindness added late | 70.9 | −8.3 | −8.5 | 11.2 | −4.7 |
 
 - In give_way, it keeps 99% of its sighted reward when every agent is blind half the time, and scores 4.57 there, against 3.83 for memory trained with blindness throughout and 1.31 for the policy trained without blindness. Unlike the other memory policies it needs sensing (1.39 with none), so it hasn't fallen back on a fixed routine.
 - In balance, it is ahead everywhere too, though by less than the spread between seeds at p = 0.5.
 - This run has 150 iterations against 100, but extra training alone doesn't explain it: the 200-iteration memory policy in balance scored 39.6 at p = 0.5.
 
-So the order matters. Agents that first learn the task by sight, then learn to cope with gaps, keep the skill and gain the robustness. Agents that see blindness from the start learn a more cautious, routine-based policy.
+- It takes both parts. The same schedule without memory gains nothing: 50 late iterations of blindness leave it close to the policy trained without blindness (1.42 vs 1.31 in give_way and −4.7 at p = 0.5 in balance, where one of its seeds collapsed).
+
+So with memory, the order matters. Agents that first learn the task by sight, then learn to use their held observation through gaps, keep the skill and gain the robustness. Agents that see blindness from the start learn a more cautious, routine-based policy. In navigation, where memory never helped, the late schedule doesn't either: 1.73 at p = 0.5, against 2.29 for training without blindness.
 
 **In a third scenario, navigation, memory doesn't help, and blindness barely hurts.** In navigation, 3 agents each steer to their own goal using lidar. Same training (100 iterations, each-agent blindness 10% where used), 3 seeds each (`experiments/run_ablation.py <variant>@navigation`):
 
