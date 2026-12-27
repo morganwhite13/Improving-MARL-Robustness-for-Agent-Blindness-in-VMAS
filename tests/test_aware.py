@@ -95,3 +95,17 @@ def test_aware_env_passes_spec_checks_and_flags_blindness(aware):
 def test_unknown_aware_option_is_rejected():
     with pytest.raises(ValueError):
         make_env(aware="remember", num_envs=2, max_steps=5)
+
+
+def test_partial_reset_keeps_the_age_of_envs_still_mid_episode():
+    t = BlindnessAwareObservation(memory=True, age=True)
+    step(t, torch.ones(2, 1, 2))
+    step(t, torch.zeros(2, 1, 2))
+    step(t, torch.zeros(2, 1, 2))  # both blind for 2 steps
+    reset = TensorDict({"_reset": torch.tensor([[True], [False]])}, batch_size=[2])
+    t._reset(reset, TensorDict({"agents": TensorDict({"observation": torch.full((2, 1, 2), 7.0)},
+                                                     batch_size=[2, 1])}, batch_size=[2]))
+    out = step(t, torch.zeros(2, 1, 2))
+    assert out[0, 0, -1].item() == pytest.approx(0.1)  # new episode: first blind step
+    assert out[1, 0, -1].item() == pytest.approx(0.3)  # mid-episode: third blind step
+    assert out[1, 0, :2].tolist() == [1.0, 1.0]  # and still the old memory
