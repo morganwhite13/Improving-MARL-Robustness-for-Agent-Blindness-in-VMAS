@@ -400,6 +400,19 @@ Telling the policy how stale its memory is doesn't help either. With `make_env(a
 
 So holding the last observation remains the better choice. Fading doesn't recover what give_way agents lose by training with blindness.
 
+**In a third scenario, navigation, memory doesn't help, and blindness barely hurts.** In navigation, 3 agents each steer to their own goal using lidar. Same training (100 iterations, each-agent blindness 10% where used), 3 seeds each (`experiments/run_ablation.py <variant>@navigation`):
+
+| Trained with | Sighted | First observation only | No sensing | Each agent blind, p = 0.2 | p = 0.5 |
+|---|---|---|---|---|---|
+| No blindness | 3.09 | −0.54 | −0.65 | 3.01 | 2.29 |
+| Each-agent blindness | 3.04 | −0.13 | −0.25 | 2.98 | 2.44 |
+| Each-agent blindness + memory | 3.06 | −21.7 | −0.45 | 2.85 | 2.35 |
+
+- Every policy needs sensing (none scores above 0 without it), but short blind spells cost little: even the policy trained without blindness keeps 97% of its reward at p = 0.2 and 74% at p = 0.5. Neither blindness training nor memory improves on that.
+- Holding a stale observation can be much worse than seeing nothing. Kept on its first observation for the whole episode, the memory policy scores −21.7, against −0.45 with no observations at all. It keeps steering by where things were.
+
+So memory is a large win in balance, where losing sight of the package is costly, and adds nothing in navigation or give_way. How much it helps depends on how much a stale view of the world is worth in the task.
+
 **The scenarios that didn't learn** (wheel, ball_passage) still don't with a longer horizon (`gamma` 0.99, GAE λ 0.95) or more exploration (entropy 0.01), 100 iterations, 2 seeds each. They likely need reward shaping or a different setup.
 
 To reproduce: `python experiments/run_variant.py <variant> <seed> <out.json>` (variants: `aware-flag`, `aware-memory`, `aware-memory-each`, `plain-none`, `plain-each`, `curriculum`, any of these with `@<scenario>`, `stuck:<scenario>:<setting>`), merge into `experiments/variants_results.json`, then `python experiments/plot_variants.py`.
