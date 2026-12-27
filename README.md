@@ -320,19 +320,21 @@ Three ideas, each trained for 100 iterations with one random agent blinded for 1
 | No blindness | 43.2 | 30.0 | 15.4 | −1.9 |
 | One-agent blindness | 58.2 | 51.5 | 32.2 | 3.4 |
 | Each-agent blindness | 65.0 | 61.7 | 43.1 | 5.7 |
-| **One-agent blindness + flag and memory** | **70.2** | **67.6** | **63.1** | **41.1** |
+| **One-agent blindness + flag and memory** | **71.5** | **75.0** | **69.9** | 40.7 |
 | One-agent blindness + flag only | 52.9 | 43.2 | 11.8 | −1.6 |
-| One-agent blindness, curriculum | 36.5 | 20.5 | 1.3 | −6.5 |
-| **Each-agent blindness + flag and memory** | **75.8** | **74.7** | **70.7** | **51.6** |
+| One-agent blindness, curriculum | 57.4 | 46.2 | 26.1 | 3.6 |
+| **Each-agent blindness + flag and memory** | **74.7** | **72.0** | **67.7** | **43.0** |
 
-Mean episode reward over 3 seeds. With no blindness, every policy scores 70–73, except the last one, which scores 78.
+Mean episode reward over 3 seeds. With no blindness, every policy scores 70–78; the gaps are within the spread between seeds (± 4–6).
+
+These numbers were corrected after two bugs were fixed. The curriculum's schedule never reached the blindness transform, so the earlier curriculum row came from a policy trained with no blindness. And on partial resets, the memory stored the unblinded observation of envs still mid-episode, so a blind memory agent saw one real observation each time another env reset. That inflated the earlier memory rows (for example, 51.6 instead of 43.0 at each-agent p = 0.5).
 
 ![Evaluation reward against blindness probability for each variant](experiments/variants.png)
 
-- **Memory makes the team far more robust.** With a blind agent keeping its last real observation, the team keeps 97% of its reward when one agent is blind half the time. When every agent can go blind 20% of the time, it scores 63 against at most 43 for any plain policy, even though it only trained with one agent blinded at a time. It costs nothing when no one is blind.
-- **Memory with each-agent blindness training is best of all.** Trained with every agent able to go blind, the memory policy keeps 96% of its reward at each-agent p = 0.1 and 90% at p = 0.2, and also has the highest mean reward with no blindness (78 ± 5 vs 70–73), though with 3 seeds that last gap is within the spread.
+- **Memory makes the team far more robust.** With a blind agent keeping its last real observation, the team keeps 94% of its reward when one agent is blind half the time. When every agent can go blind 20% of the time, it scores 68–70 against at most 43 for any plain policy, even though one memory policy only trained with one agent blinded at a time. It costs nothing when no one is blind.
+- **Which blindness the memory policy trains with matters little.** Trained with one agent or with every agent able to go blind, the two memory policies score within a few points of each other everywhere; each-agent training is slightly ahead only at the heaviest blindness (43.0 vs 40.7 at p = 0.5).
 - **A flag alone doesn't help.** Knowing you're blind, with nothing to act on, does slightly worse than plain blindness training.
-- **The curriculum hurts.** Ramping blindness up means less blindness during training, and robustness falls to about the no-blindness policy's level.
+- **The curriculum neither helps nor hurts.** Ramping blindness from 0 to 0.1 over the first 50 iterations ends close to plain one-agent blindness training (57.4 vs 58.2 with one agent blind half the time, 26.1 vs 32.2 at each-agent p = 0.2). Its sighted score is higher (77.8 vs 72.3), but by about the spread between seeds.
 
 **Does memory help in another scenario?** In give_way (2 agents swap places through a narrow corridor), 3 seeds each, 100 iterations:
 
@@ -350,12 +352,12 @@ The memory policy barely loses reward under blindness here, but a sensing test s
 |---|---|---|---|---|
 | balance | No blindness | 69.7 | −6.6 | −6.9 |
 | balance | Each-agent blindness | 71.8 | −2.3 | −3.4 |
-| balance | Each-agent blindness + memory | 78.2 | 16.5 | −6.4 |
+| balance | Each-agent blindness + memory | 73.9 | 2.2 | −9.9 |
 | give_way | No blindness | 4.62 | 0.43 | 0.40 |
 | give_way | Each-agent blindness | 3.68 | 2.80 | 2.80 |
 | give_way | Each-agent blindness + memory | 3.87 | 4.10 | 2.64 |
 
-- **In balance, every policy depends on sensing**, so the balance results above reflect real robustness: the memory policy copes with blindness while still steering by what it sees.
+- **In balance, every policy depends on sensing**, so the balance results above reflect real robustness: the memory policy copes with blindness while still steering by what it sees. (Before the memory fix, the memory policy seemed to score 16.5 from the first observation alone; that came from the leaked observations.)
 - **In give_way, the blindness-trained policies mostly follow a fixed routine.** The memory policy scores as well from the first observation alone as with full sight, and the plain one keeps 76% of its reward with no sensing at all. That's why blindness barely affects them. The policy trained without blindness is the only one there that steers by what it sees, and it scores highest when nobody is blind (4.62).
 
 So in give_way, training with blindness pushes agents towards a routine that needs little sensing. That's robust, but it gives up the 16% that reacting to the other agent is worth.
@@ -369,6 +371,22 @@ So in give_way, training with blindness pushes agents towards a routine that nee
 | 2% | 3.79 | 4.79 | 1.07 | 3.85 |
 
 They need the first observation (with none they score about 1), but they score as well or better holding it for the whole episode as seeing every step. So with memory on give_way, agents learn to plan from the starting positions and gain little from later observations, however little blindness they train with.
+
+**Fading memory gets give_way agents sensing again, but scores no higher.** With `make_env(aware="fade")`, a blind agent's held observation shrinks by a factor of 0.7 on every blind step (`"fade0.4"` for 0.4), so over a long blind spell it fades back to about zero. Policies trained with each-agent blindness (10%), 3 seeds each (`experiments/run_ablation.py aware-fade-each@<scenario>`):
+
+| Scenario | Memory | Sighted | First observation only | No sensing | Each agent blind, p = 0.2 | p = 0.5 |
+|---|---|---|---|---|---|---|
+| give_way | holds | 3.87 | 4.10 | 2.64 | 3.85 | 3.83 |
+| give_way | fades by 0.7 | 3.87 | 1.78 | 1.56 | 3.82 | 3.60 |
+| give_way | fades by 0.4 | 3.85 | 0.38 | 0.22 | 3.84 | 3.09 |
+| balance | none (plain) | 71.8 | −2.3 | −3.4 | 43.1 | 5.7 |
+| balance | holds | 73.9 | 2.2 | −9.9 | 67.7 | 43.0 |
+| balance | fades by 0.7 | 73.6 | −3.0 | −5.6 | 59.3 | 27.3 |
+
+- In give_way, fading takes away the fixed routine: without sensing the agents now score about 0.2–1.6 rather than 2.6, so they rely on what they see. But they don't turn that into a higher sighted score (3.87, against 4.62 for the policy trained without blindness), and they lose more reward under heavy blindness than with held memory.
+- In balance, holding the observation is clearly better than fading it (43.0 vs 27.3 at p = 0.5), though both beat no memory by far.
+
+So holding the last observation remains the better choice. Fading doesn't recover what give_way agents lose by training with blindness.
 
 **The scenarios that didn't learn** (wheel, ball_passage) still don't with a longer horizon (`gamma` 0.99, GAE λ 0.95) or more exploration (entropy 0.01), 100 iterations, 2 seeds each. They likely need reward shaping or a different setup.
 
