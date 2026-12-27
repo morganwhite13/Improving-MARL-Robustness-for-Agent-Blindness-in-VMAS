@@ -386,6 +386,8 @@ They need the first observation (with none they score about 1), but they score a
 - In give_way, fading takes away the fixed routine: without sensing the agents now score about 0.2–1.6 rather than 2.6, so they rely on what they see. But they don't turn that into a higher sighted score (3.87, against 4.62 for the policy trained without blindness), and they lose more reward under heavy blindness than with held memory.
 - In balance, holding the observation is clearly better than fading it (43.0 vs 27.3 at p = 0.5), though both beat no memory by far.
 
+Telling the policy how stale its memory is doesn't help either. With `make_env(aware="memory-age")`, a blind agent also sees how many steps it has been blind (divided by 10, at most 1). Trained the same way, 3 seeds each, it scores within a point of plain held memory everywhere: 75.0 sighted and 43.1 at each-agent p = 0.5 in balance (vs 73.9 and 43.0), and 3.80 and 3.87 in give_way (vs 3.87 and 3.83).
+
 So holding the last observation remains the better choice. Fading doesn't recover what give_way agents lose by training with blindness.
 
 **The scenarios that didn't learn** (wheel, ball_passage) still don't with a longer horizon (`gamma` 0.99, GAE λ 0.95) or more exploration (entropy 0.01), 100 iterations, 2 seeds each. They likely need reward shaping or a different setup.

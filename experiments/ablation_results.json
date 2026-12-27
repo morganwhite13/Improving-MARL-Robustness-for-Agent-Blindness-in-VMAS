@@ -1,5 +1,5 @@
 {
- "description": "Sensing ablation from experiments/run_ablation.py: each policy retrained exactly as in variants_results.json (100 iterations, same seeds; the sighted scores reproduce it) and evaluated deterministically on fresh environments seeded 1000 + seed, 3 rollouts: sighted, blind after each episode's first observation ('first-step only'), and with every observation zeroed ('no sensing'). Runs with train_prob other than 0.1 were trained with that blindness probability and also evaluated with each-agent blindness at p = 0.1, 0.2 and 0.5. Balance memory runs were redone after fixing a memory leak on partial resets (a blind agent's memory took the unblinded observation whenever another env reset). Runs named aware-fade-each / aware-fade0.4-each use memory that fades by 0.7 / 0.4 per blind step and are also evaluated with each-agent blindness.",
+ "description": "Sensing ablation from experiments/run_ablation.py: each policy retrained exactly as in variants_results.json (100 iterations, same seeds; the sighted scores reproduce it) and evaluated deterministically on fresh environments seeded 1000 + seed, 3 rollouts: sighted, blind after each episode's first observation ('first-step only'), and with every observation zeroed ('no sensing'). Runs with train_prob other than 0.1 were trained with that blindness probability and also evaluated with each-agent blindness at p = 0.1, 0.2 and 0.5. Balance memory runs were redone after fixing a memory leak on partial resets (a blind agent's memory took the unblinded observation whenever another env reset). Runs named aware-fade-each / aware-fade0.4-each use memory that fades by 0.7 / 0.4 per blind step and are also evaluated with each-agent blindness. Runs named aware-memory-age-each also give the policy how long it has been blind (steps / 10, at most 1).",
  "runs": [
   {
    "variant": "aware-memory-each",
@@ -449,6 +449,96 @@
     "each agent p=0.1": 3.7570037047068277,
     "each agent p=0.2": 3.685541311899821,
     "each agent p=0.5": 3.1276821295420327
+   }
+  },
+  {
+   "variant": "aware-memory-age-each",
+   "scenario": "balance",
+   "seed": 0,
+   "train_prob": 0.1,
+   "train_minutes": 12.411658525466919,
+   "eval": {
+    "sighted": 73.68825022379558,
+    "first-step only": 2.19931423664093,
+    "no sensing": -12.348733901977539,
+    "each agent p=0.1": 71.19292958577473,
+    "each agent p=0.2": 65.28511428833008,
+    "each agent p=0.5": 44.595900217692055
+   }
+  },
+  {
+   "variant": "aware-memory-age-each",
+   "scenario": "balance",
+   "seed": 1,
+   "train_prob": 0.1,
+   "train_minutes": 12.409385073184968,
+   "eval": {
+    "sighted": 76.83807881673177,
+    "first-step only": 0.19671579202016196,
+    "no sensing": -6.418039162953694,
+    "each agent p=0.1": 75.22859446207683,
+    "each agent p=0.2": 68.74846649169922,
+    "each agent p=0.5": 46.18503443400065
+   }
+  },
+  {
+   "variant": "aware-memory-age-each",
+   "scenario": "balance",
+   "seed": 2,
+   "train_prob": 0.1,
+   "train_minutes": 12.473535557587942,
+   "eval": {
+    "sighted": 74.41458638509114,
+    "first-step only": 1.9679824113845825,
+    "no sensing": -13.574544588724772,
+    "each agent p=0.1": 71.03763580322266,
+    "each agent p=0.2": 67.1391207377116,
+    "each agent p=0.5": 38.469430923461914
+   }
+  },
+  {
+   "variant": "aware-memory-age-each",
+   "scenario": "give_way",
+   "seed": 0,
+   "train_prob": 0.1,
+   "train_minutes": 13.07083501815796,
+   "eval": {
+    "sighted": 3.6849328676859536,
+    "first-step only": 4.588022232055664,
+    "no sensing": -0.002849419911702474,
+    "each agent p=0.1": 3.6890650590260825,
+    "each agent p=0.2": 3.6890532970428467,
+    "each agent p=0.5": 3.689039627710978
+   }
+  },
+  {
+   "variant": "aware-memory-age-each",
+   "scenario": "give_way",
+   "seed": 1,
+   "train_prob": 0.1,
+   "train_minutes": 12.311031190554301,
+   "eval": {
+    "sighted": 3.84509015083313,
+    "first-step only": 3.68475333849589,
+    "no sensing": 0.0007626215616861979,
+    "each agent p=0.1": 3.9611311753590903,
+    "each agent p=0.2": 3.9500908851623535,
+    "each agent p=0.5": 3.947547276814779
+   }
+  },
+  {
+   "variant": "aware-memory-age-each",
+   "scenario": "give_way",
+   "seed": 2,
+   "train_prob": 0.1,
+   "train_minutes": 12.36357095638911,
+   "eval": {
+    "sighted": 3.867543379465739,
+    "first-step only": 4.143040180206299,
+    "no sensing": 1.2599390745162964,
+    "each agent p=0.1": 3.8900275230407715,
+    "each agent p=0.2": 3.9126319090525308,
+    "each agent p=0.5": 3.975147008895874
    }
   }
  ]
