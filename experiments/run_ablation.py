@@ -20,7 +20,7 @@ Usage: python experiments/run_ablation.py <variant>[@<scenario>] <seed> <out.jso
             by 0.7 per blind step), aware-fade0.4-each, aware-memory-age-each
             (memory plus how long the agent has been blind), aware-stack4-each (flag plus
             the last 4 observations), late-memory-each (100 iterations sighted, then 50 with
-            memory and blindness)
+            memory and blindness), late-plain-each (the same without memory)
   train_prob: training blindness probability (default 0.1, as in run_variant.py)
 """
 import json
@@ -56,8 +56,9 @@ class NoSensing(Transform):
 TRAIN = {"plain-none": ("none", "none"), "plain-each": ("each-steps", "none"),
          "aware-memory-each": ("each-steps", "memory"), "aware-fade-each": ("each-steps", "fade"),
          "aware-fade0.4-each": ("each-steps", "fade0.4"), "aware-memory-age-each": ("each-steps", "memory-age"),
-         "aware-stack4-each": ("each-steps", "stack4"), "late-memory-each": ("each-steps", "memory")}
-LATE_START = 100  # late-memory-each: train sighted for this many iterations, then 50 more with blindness
+         "aware-stack4-each": ("each-steps", "stack4"), "late-memory-each": ("each-steps", "memory"),
+         "late-plain-each": ("each-steps", "none")}
+LATE_START = 100  # late-*-each: train sighted for this many iterations, then 50 more with blindness
 CONDITIONS = {"sighted": "none", "first-step only": "all-every-step", "no sensing": NoSensing}
 EACH_PROBS = [0.1, 0.2, 0.5]
 
@@ -68,7 +69,7 @@ blindness, aware = TRAIN[variant]
 torch.set_num_threads(1)
 cfg = ORIGINAL.with_(n_iters=int(os.environ.get("ABL_ITERS", 100)))
 progress = None
-if variant == "late-memory-each":
+if variant.startswith("late-"):
     cfg = cfg.with_(n_iters=LATE_START + 50)
 
     def progress(i, reward):
