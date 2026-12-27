@@ -13,7 +13,17 @@ sys.path.insert(0, os.path.join(REPO, "experiments"))
 pytest.importorskip("vmas")
 import torch  # noqa: E402
 
-from marl_blindness import BLINDNESS, ORIGINAL, TUNED, evaluate, load_policy, make_env, save_policy, train  # noqa: E402
+from marl_blindness import (  # noqa: E402
+    BLINDNESS,
+    ORIGINAL,
+    TUNED,
+    evaluate,
+    load_policy,
+    make_env,
+    save_policy,
+    set_blind_prob,
+    train,
+)
 
 
 def test_original_preset_matches_the_script_defaults():
@@ -86,3 +96,16 @@ def test_command_line_trains_and_evaluates(tmp_path):
     )
     assert run.returncode == 0, run.stderr
     assert run.stdout.count("mean episode reward") == 2
+
+
+def test_set_blind_prob_reaches_the_blindness_inside_the_env():
+    env = make_env(blindness="one-steps", blind_prob=0.0, num_envs=4, max_steps=10, aware="flag")
+
+    def blind_flag():
+        return env.rollout(5, break_when_any_done=False).get(("next", "agents", "observation"))[..., -1]
+
+    assert not blind_flag().any()
+    set_blind_prob(env, 1.0)
+    assert blind_flag().any()
+    with pytest.raises(ValueError):
+        set_blind_prob(make_env(num_envs=2, max_steps=5), 0.5)

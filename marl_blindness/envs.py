@@ -63,6 +63,20 @@ def make_env(
     return env
 
 
+def set_blind_prob(env: TransformedEnv, blind_prob: float) -> None:
+    """Change the blindness probability of an env made by make_env, e.g. for a curriculum.
+
+    Nested TransformedEnvs merge into one Compose, so env.transform is not the
+    blindness transform itself; this finds it.
+    """
+    transforms = list(env.transform) if hasattr(env.transform, "__iter__") else [env.transform]
+    found = [t for t in transforms if hasattr(t, "_blind_prob")]
+    if not found:
+        raise ValueError("this env has no blindness with a probability to change")
+    for t in found:
+        t._blind_prob = blind_prob
+
+
 def _aware_transform(aware: str) -> BlindnessAwareObservation:
     if aware == "flag":
         return BlindnessAwareObservation()

@@ -5,9 +5,9 @@
     result = train(env, TUNED)
 """
 from .config import ORIGINAL, PRESETS, TUNED, TrainConfig
-from .envs import BLINDNESS, make_env
+from .envs import BLINDNESS, make_env, set_blind_prob
 from .evaluation import evaluate, load_policy, save_policy
 from .training import TrainResult, train
 
-__all__ = ["ORIGINAL", "PRESETS", "TUNED", "TrainConfig", "BLINDNESS", "make_env",
+__all__ = ["ORIGINAL", "PRESETS", "TUNED", "TrainConfig", "BLINDNESS", "make_env", "set_blind_prob",
            "evaluate", "load_policy", "save_policy", "TrainResult", "train"]
