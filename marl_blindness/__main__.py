@@ -1,6 +1,7 @@
 """Command line: train a policy, or evaluate a saved one.
 
     python -m marl_blindness train --blindness one-steps --preset tuned --iters 100 --save-policy policy.pt
+    python -m marl_blindness train --blindness each-steps --aware memory --save-policy memory.pt
     python -m marl_blindness evaluate policy.pt --blindness each-steps --probs 0 0.1 0.2
 
 Blindness kinds: none, one-every-step, all-every-step, one, each, one-steps,
@@ -27,6 +28,8 @@ def env_args(parser, saved=False):
                         help="ignored by scenarios with a fixed team size" + note)
     parser.add_argument("--blindness", choices=BLINDNESS, default="none")
     parser.add_argument("--max-blind-steps", type=int, default=None if saved else 10, help="longest blind spell" + note)
+    parser.add_argument("--aware", default=None if saved else "none",
+                        help="blindness-aware input: none, flag, memory, memory-age, fade[<factor>], stack<N>" + note)
 
 
 def cmd_train(args):
@@ -34,7 +37,8 @@ def cmd_train(args):
     if args.iters is not None:
         cfg = cfg.with_(n_iters=args.iters)
     env_kwargs = dict(scenario=args.scenario, n_agents=args.agents, num_envs=cfg.num_envs, max_steps=cfg.max_steps,
-                      blindness=args.blindness, blind_prob=args.prob, max_blind_steps=args.max_blind_steps)
+                      blindness=args.blindness, blind_prob=args.prob, max_blind_steps=args.max_blind_steps,
+                      aware=args.aware)
     torch.set_num_threads(args.threads)
     env = make_env(**env_kwargs)
     torch.manual_seed(args.seed)
@@ -57,17 +61,18 @@ def cmd_train(args):
 def cmd_evaluate(args):
     torch.set_num_threads(args.threads)
     trained = torch.load(args.policy, weights_only=False)["env"]
-    for arg, key in (("scenario", "scenario"), ("agents", "n_agents"), ("max_blind_steps", "max_blind_steps")):
+    for arg, key in (("scenario", "scenario"), ("agents", "n_agents"), ("max_blind_steps", "max_blind_steps"),
+                     ("aware", "aware")):
         if getattr(args, arg) is None:
-            setattr(args, arg, trained[key])
-    probe = make_env(scenario=args.scenario, n_agents=args.agents, num_envs=1)
+            setattr(args, arg, trained.get(key, "none"))  # policies saved before --aware existed have none
+    probe = make_env(scenario=args.scenario, n_agents=args.agents, num_envs=1, aware=args.aware)
     policy, saved = load_policy(args.policy, probe)
     max_steps = saved["config"]["max_steps"]
     num_envs = saved["config"]["frames_per_batch"] // max_steps
     for prob in args.probs:
         kind = args.blindness if prob > 0 else "none"
         env_kwargs = dict(scenario=args.scenario, n_agents=args.agents, num_envs=num_envs, max_steps=max_steps,
-                          blindness=kind, blind_prob=prob, max_blind_steps=args.max_blind_steps)
+                          blindness=kind, blind_prob=prob, max_blind_steps=args.max_blind_steps, aware=args.aware)
         score = evaluate(policy, lambda kw=env_kwargs: make_env(**kw), seed=args.seed, rollouts=args.rollouts)
         print(f"blindness {kind} p={prob}: mean episode reward {score:.2f}")
 
