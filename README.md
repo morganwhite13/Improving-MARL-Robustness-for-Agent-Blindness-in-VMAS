@@ -26,7 +26,7 @@ A Multi-Agent Reinforcement Learning research project investigating how cooperat
 | Which PPO settings help? | Clip 0.3, smaller minibatches and more epochs; the defaults undertrain in 25 iterations | [Experiments 3–5](#experiments-3-5-re-run-clip-value-minibatch-size-epochs) |
 | Does tuning give +86%? | About +32%, and the reported best combination isn't the best | [Hyperparameter re-run](#hyperparameter-re-run) |
 | Does it carry over to other VMAS scenarios? | Blindness works in all five. Where agents learn, it costs 6–16% after 100 iterations (more at 25, mostly from slower learning); wheel and ball_passage don't learn even then | [Scenarios](#vmas-scenarios-re-run) |
-| Can agents be made robust to blindness? (new) | In balance, yes: a blind agent that keeps its last real observation keeps 59% of the team's reward when each agent is blind half the time, vs 7% without (6 seeds). In give_way and navigation it adds nothing | [Blindness-aware agents](#beyond-the-original-experiments-blindness-aware-agents-and-a-curriculum) |
+| Can agents be made robust to blindness? (new) | In balance, yes: a blind agent that keeps its last real observation keeps 59% of the team's reward when each agent is blind half the time, vs 7% without (6 seeds). Training sighted first, then adding blindness, does best and also helps in give_way (99% kept); in navigation memory adds nothing | [Blindness-aware agents](#beyond-the-original-experiments-blindness-aware-agents-and-a-curriculum) |
 
 
 ### Real-World Applications
@@ -404,6 +404,22 @@ Telling the policy how stale its memory is doesn't help either. With `make_env(a
 Nor does letting the policy learn its own short memory. With `make_env(aware="stack4")`, each agent sees the blind flag and its last 4 observations, so a policy could learn to carry information through a blind spell. After 100 iterations it hasn't: in balance it scores 47.9 at each-agent p = 0.2 and 5.6 at p = 0.5, no better than plain blindness training (43.1 and 5.7) and far below held memory (67.7 and 43.0). In give_way it matches plain training too. Handing the agent its last real observation works; making it learn that from raw history doesn't, at least within this training budget.
 
 So holding the last real observation remains the best of these options, and none of them recovers what give_way agents lose by training with blindness.
+
+**Learning to see first, then adding blindness, works best.** Every policy above trained with blindness from the start. A memory policy that trains sighted for 100 iterations and only then gets 50 iterations with each-agent blindness (10%) beats all of them, in both scenarios (`late-memory-each`, 3 seeds each):
+
+| Scenario | Trained with | Sighted | First observation only | No sensing | Each agent blind, p = 0.2 | p = 0.5 |
+|---|---|---|---|---|---|---|
+| give_way | No blindness | **4.62** | 0.43 | 0.40 | 3.13 | 1.31 |
+| give_way | Memory, blindness from the start | 3.87 | 4.10 | 2.64 | 3.85 | 3.83 |
+| give_way | **Memory, blindness added late** | 4.16 | 4.72 | 1.39 | **4.71** | **4.57** |
+| balance | Memory, blindness from the start | 73.9 | 2.2 | −9.9 | 67.7 | 43.0 |
+| balance | **Memory, blindness added late** | **78.5** | 2.6 | −11.6 | **73.9** | **45.6** |
+
+- In give_way, it keeps 99% of its sighted reward when every agent is blind half the time, and scores 4.57 there, against 3.83 for memory trained with blindness throughout and 1.31 for the policy trained without blindness. Unlike the other memory policies it needs sensing (1.39 with none), so it hasn't fallen back on a fixed routine.
+- In balance, it is ahead everywhere too, though by less than the spread between seeds at p = 0.5.
+- This run has 150 iterations against 100, but extra training alone doesn't explain it: the 200-iteration memory policy in balance scored 39.6 at p = 0.5.
+
+So the order matters. Agents that first learn the task by sight, then learn to cope with gaps, keep the skill and gain the robustness. Agents that see blindness from the start learn a more cautious, routine-based policy.
 
 **In a third scenario, navigation, memory doesn't help, and blindness barely hurts.** In navigation, 3 agents each steer to their own goal using lidar. Same training (100 iterations, each-agent blindness 10% where used), 3 seeds each (`experiments/run_ablation.py <variant>@navigation`):
 
