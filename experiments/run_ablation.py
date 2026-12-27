@@ -19,7 +19,8 @@ Usage: python experiments/run_ablation.py <variant>[@<scenario>] <seed> <out.jso
   variants: plain-none, plain-each, aware-memory-each, aware-fade-each (memory fading
             by 0.7 per blind step), aware-fade0.4-each, aware-memory-age-each
             (memory plus how long the agent has been blind), aware-stack4-each (flag plus
-            the last 4 observations)
+            the last 4 observations), late-memory-each (100 iterations sighted, then 50 with
+            memory and blindness)
   train_prob: training blindness probability (default 0.1, as in run_variant.py)
 """
 import json
@@ -31,7 +32,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import torch  # noqa: E402
 from torchrl.envs.transforms import Transform  # noqa: E402
 
-from marl_blindness import ORIGINAL, evaluate, make_env, train  # noqa: E402
+from marl_blindness import ORIGINAL, evaluate, make_env, set_blind_prob, train  # noqa: E402
 from marl_blindness.blindness import OBS_KEY  # noqa: E402
 
 
@@ -55,7 +56,8 @@ class NoSensing(Transform):
 TRAIN = {"plain-none": ("none", "none"), "plain-each": ("each-steps", "none"),
          "aware-memory-each": ("each-steps", "memory"), "aware-fade-each": ("each-steps", "fade"),
          "aware-fade0.4-each": ("each-steps", "fade0.4"), "aware-memory-age-each": ("each-steps", "memory-age"),
-         "aware-stack4-each": ("each-steps", "stack4")}
+         "aware-stack4-each": ("each-steps", "stack4"), "late-memory-each": ("each-steps", "memory")}
+LATE_START = 100  # late-memory-each: train sighted for this many iterations, then 50 more with blindness
 CONDITIONS = {"sighted": "none", "first-step only": "all-every-step", "no sensing": NoSensing}
 EACH_PROBS = [0.1, 0.2, 0.5]
 
@@ -65,12 +67,19 @@ variant, scenario = (name.split("@") + ["balance"])[:2]
 blindness, aware = TRAIN[variant]
 torch.set_num_threads(1)
 cfg = ORIGINAL.with_(n_iters=int(os.environ.get("ABL_ITERS", 100)))
+progress = None
+if variant == "late-memory-each":
+    cfg = cfg.with_(n_iters=LATE_START + 50)
 
-env = make_env(scenario=scenario, blindness=blindness, blind_prob=train_prob, aware=aware)
+    def progress(i, reward):
+        if i + 1 == LATE_START:
+            set_blind_prob(env, train_prob)  # blindness from the next iteration's data on
+
+env = make_env(scenario=scenario, blindness=blindness, blind_prob=0.0 if progress else train_prob, aware=aware)
 torch.manual_seed(seed)
 env.set_seed(seed)
 start = time.time()
-result = train(env, cfg)
+result = train(env, cfg, progress=progress)
 record = {"variant": variant, "scenario": scenario, "seed": seed, "train_prob": train_prob, "train_minutes": (time.time() - start) / 60,
           "eval": {label: evaluate(result.policy, lambda kind=kind: make_env(scenario=scenario, blindness=kind,
                                                                              aware=aware), seed=1000 + seed)
